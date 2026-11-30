@@ -164,3 +164,20 @@ What to change: nothing until the first send; R1 carries over.
 | Visitors | not measurable | Web Analytics off; 3 to 19 API requests a day |
 
 What to change: make AI-assistant referrals the week's channel (A1). `llms.txt` shipped Nov 23; next, citable Q&A on the game pages.
+
+### Week A1 (Nov 24 to 30), reviewed 2026-11-30
+
+| Number | Value | How measured |
+|---|---|---|
+| New qualified players | **0** vs 20 | request-path counts read every morning Nov 24 to 30: no `/api/auth` calls |
+| New accounts | 0 | same reads |
+| Accounts flagged / excluded | 0 | same reads |
+| Running total | **0 qualified, 1 account** | eight weeks |
+| Qualify rate | 0 of 1 (all time) | |
+| CLU and cash cost per qualified player | undefined; €0 cash | |
+| D7 of the Nov 22 cohort | **0 of 1** | no signed-in calls Nov 29 or 30 |
+| D30 | not measurable | no cohort a month ago |
+| Best / worst channel | best: AI-assistant referral (1 account to date); worst: channels needing a send (none ran) | |
+| Visitors | not measurable | Web Analytics off; 0 to 15 API requests a day |
+
+What to change: nothing in the channel. A1 could not run because `llms.txt` and the page Q&A are unmerged (PR #12). Keep A1 for Dec 1 to 7 and get the merges done.

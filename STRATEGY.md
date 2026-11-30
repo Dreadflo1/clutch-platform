@@ -102,7 +102,8 @@ Still missing, to build in week 0:
 | R1 | Nov 3 to 9 | **Founders' network, smallest version** (repeat): Flavien publishes the ready post (`ref=ig-hottake`) and sends one duel link to 5 people he plays with. | 20 | 20 | **0** (0 accounts on every daily read, Nov 3 to 9). No send, no post, so the channel did not run and R1 carries over. |
 | R1 (2nd) | Nov 10 to 16 | Same send, carried over. | 20 | 20 | **0** (0 accounts on every daily read, Nov 10 to 16). No send, no post; R1 carries over again. |
 | R1 (3rd) | Nov 17 to 23 | Same send, carried over. **First account arrived on its own via an AI assistant** (`ref=chatgpt.com`, Nov 22). | 20 | 20 | **0 qualified, 1 account** (email sign-up Nov 22 17:56 UTC, no handle bound or duel settled yet). No send, no post. |
-| A1 | Nov 24 to 30 | **AI-assistant referrals** (new, runs without Flavien): `llms.txt` shipped Nov 23; Claude makes the SEO pages answer the questions people ask assistants ("where can I 1v1 my friend in LoL / Valorant"). Flavien's send stays open. | 20 | 20 | |
+| A1 | Nov 24 to 30 | **AI-assistant referrals** (new, runs without Flavien): `llms.txt` shipped Nov 23; Claude makes the SEO pages answer the questions people ask assistants ("where can I 1v1 my friend in LoL / Valorant"). Flavien's send stays open. | 20 | 20 || **0 qualified, 0 new accounts** (every daily read Nov 24 to 30). `llms.txt` and the page Q&A sit in unmerged PR #12, so neither is live yet. The Nov 22 account made no signed-in calls. |
+| A1 (2nd) | Dec 1 to 7 | AI-assistant referrals again, live once PR #12 is merged (deploys `llms.txt` and the six page Q&As). Flavien's post and 5 duel links stay the fastest boost. | 20 | 20 | |
 
 _Re-baselined 2026-11-02 (Claude's stated default, no answer from Flavien): the +20/week pace now starts in the first week a channel actually runs. Weeks 0 to 3 stay above as the record. Next row: week R1, Flavien's post and 5 duel links, target 20 qualified. R1 did not run (Nov 3 to 9, Nov 10 to 16), so it carried over to Nov 17 to 23. From Nov 24 the row is A1, the first channel that runs without a send._
 
@@ -114,7 +115,7 @@ Focus games: LoL and Valorant first, because they are auto-verified, so results 
 - Settlement: API auto-verify for LoL / Valorant / Dota 2; score consensus (both report, match = pay, mismatch = dispute) for everything else. AI screenshot verification was tried and **dropped**.
 - Fair-ban model: provisional disputes count against both (ban at 3); admin ruling gives the loser a confirmed fault (ban at 2) and exonerates the honest player.
 - Free 500 CLU is playable, never cashable: withdrawals capped at net deposits.
-- Ages: 16+ to play, 18+ for real money.
+- Ages: 18+ to sign up and play (matches terms.html). Nobody under 18.
 - Fee 2.5%, charged on any accepted duel that resolves (win, draw, dispute or no-show); a never-accepted duel cancels fully refunded.
 - Terminology: **Challenge** = the open offer, **Duel** = the match. Never "bet", "wager", "odds", "stakes", "winner takes all", "casino".
 - Main domain: clutch.best.
@@ -195,10 +196,20 @@ Focus games: LoL and Valorant first, because they are auto-verified, so results 
 - **Trust/legal flag:** `terms.html` says users must be 18 or older, while this file says 16+ to play. Public copy must match the terms, so `llms.txt` states no age until Flavien settles it.
 - **Plan change:** the next channel is A1, AI-assistant referrals, because it is the only one that produced an account and it needs nobody to post.
 
-## This week (Nov 24 to 30)
+## Review 2026-11-30 (week A1, Nov 24 to 30)
 
-1. **Money integrity: merge PR #12** (unchanged; fixes the live double-settle bug, turns on the ledger check, daily summary and CI). It also deploys `llms.txt`.
-2. **Acquisition, A1: AI-assistant referrals.** Claude adds a short question-and-answer block to each game page (how a duel is verified, what it costs, how to challenge a friend) so assistants can quote it, and watches `ref=chatgpt.com` and other assistant refs daily. Flavien's post and 5 duel links remain the fastest extra boost.
-3. **Settle the age rule** (trust/legal): 16+ or 18+ to play. Then Claude aligns `terms.html`, the sign-up age check and public copy.
+- **Qualified players: 0 vs 20 target.** Request-path counts read every morning Nov 24 to 30 showed only `/api/challenges` and `/api/news`: no `/api/auth` calls, 0 new accounts, 0 qualified, 0 flagged. Running total: **0 qualified, 1 account** after eight weeks.
+- **Cost and retention:** €0 cash; CLU cost per qualified player undefined (500 CLU granted to the one unqualified account). **D7 of the Nov 22 account: 0**, no signed-in calls on Nov 29 or 30. D30 not measurable.
+- **Best channel:** AI-assistant referral (1 account to date). Worst: channels needing a send (none ran). This week A1 could not really run: `llms.txt` and the page Q&A are only on the PR #12 branch, not live.
+- **Stage metrics:** weekly active 0, settled duels/week 0, dispute rate 0. **Escrow invariant: check built, not running** (PR #12 green, not merged).
+- **Shipped:** Nov 24, a "how do I challenge a friend to a 1v1" Q&A on all six game pages, visible and in the FAQ structured data (PR #12). Nov 25, in other threads: PR #13 (age rule 18+, Flavien's decision) and PR #14 (security hardening, also fixes the broken accept and cancel calls on `main`). Nothing merged this week; `main` is still at the Oct 12 merge.
+- **Off track:** every row of the acquisition table since Oct 6 is at 0 qualified. The blocker is now merges, not ideas: three green PRs wait, and the only working channel ships inside one of them.
+- **Plan change:** order by leverage. The broken accept/cancel flow (PR #14) goes first, then money integrity (PR #12), then the age rule (PR #13). The channel stays A1 because it needs no send.
+
+## This week (Dec 1 to 7)
+
+1. **Broken flow: merge PR #14.** Accepting or cancelling a challenge fails on `main` today; #14 fixes it and adds the security controls from the Nov 25 audit. Set `DATA_ENCRYPTION_KEY` in Vercel first.
+2. **Money integrity: merge PR #12.** Fixes the live double-settle bug, turns on the ledger check, daily summary and CI, and deploys `llms.txt` plus the page Q&A (the A1 channel).
+3. **Trust/legal and acquisition: merge PR #13 (18+ everywhere), then A1 (2nd).** Claude watches assistant refs daily and adds "18+" to `llms.txt` once #13 is live. Flavien's post and 5 duel links remain the fastest extra boost.
 
 Next: branch protection on `main` (SECURITY.md #2); Stripe refund and chargeback handling in the ledger; named admin accounts with MFA (SECURITY.md #1); idempotency keys on escrow; run `node tools/indexnow.mjs`; delete the unused `p2p.js`.
