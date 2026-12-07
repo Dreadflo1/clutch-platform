@@ -50,3 +50,5 @@ _Review 2026-11-16: no control closed. #2 CI waits on the PR #12 merge, branch p
 _Review 2026-11-23: no control closed. #2 CI waits on the PR #12 merge, branch protection still off. New trust/legal flag: terms say 18+, STRATEGY says 16+; needs one answer._
 
 _Review 2026-11-30: age flag closed by Flavien's 18+ decision (Nov 25, PR #13). PR #14 (Nov 25 audit) covers secrets, encryption at rest and bot protection, and fixes the broken accept/cancel calls; not merged. #2 CI still waits on PR #12; branch protection still off._
+
+_Review 2026-12-07: no control closed. PR #14 (security) and PR #12 (CI) still unmerged; branch protection still off._

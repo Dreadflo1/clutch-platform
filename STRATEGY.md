@@ -103,7 +103,8 @@ Still missing, to build in week 0:
 | R1 (2nd) | Nov 10 to 16 | Same send, carried over. | 20 | 20 | **0** (0 accounts on every daily read, Nov 10 to 16). No send, no post; R1 carries over again. |
 | R1 (3rd) | Nov 17 to 23 | Same send, carried over. **First account arrived on its own via an AI assistant** (`ref=chatgpt.com`, Nov 22). | 20 | 20 | **0 qualified, 1 account** (email sign-up Nov 22 17:56 UTC, no handle bound or duel settled yet). No send, no post. |
 | A1 | Nov 24 to 30 | **AI-assistant referrals** (new, runs without Flavien): `llms.txt` shipped Nov 23; Claude makes the SEO pages answer the questions people ask assistants ("where can I 1v1 my friend in LoL / Valorant"). Flavien's send stays open. | 20 | 20 || **0 qualified, 0 new accounts** (every daily read Nov 24 to 30). `llms.txt` and the page Q&A sit in unmerged PR #12, so neither is live yet. The Nov 22 account made no signed-in calls. |
-| A1 (2nd) | Dec 1 to 7 | AI-assistant referrals again, live once PR #12 is merged (deploys `llms.txt` and the six page Q&As). Flavien's post and 5 duel links stay the fastest boost. | 20 | 20 | |
+| A1 (2nd) | Dec 1 to 7 | AI-assistant referrals again, live once PR #12 is merged (deploys `llms.txt` and the six page Q&As). Flavien's post and 5 duel links stay the fastest boost. | 20 | 20 || **0 qualified, 0 new accounts** (every daily read Dec 1 to 7). PR #12 still unmerged, so the channel was never live. |
+| A1 (3rd) | Dec 8 to 14 | Same: AI-assistant referrals, live only once PR #12 is merged. | 20 | 20 | |
 
 _Re-baselined 2026-11-02 (Claude's stated default, no answer from Flavien): the +20/week pace now starts in the first week a channel actually runs. Weeks 0 to 3 stay above as the record. Next row: week R1, Flavien's post and 5 duel links, target 20 qualified. R1 did not run (Nov 3 to 9, Nov 10 to 16), so it carried over to Nov 17 to 23. From Nov 24 the row is A1, the first channel that runs without a send._
 
@@ -206,10 +207,19 @@ Focus games: LoL and Valorant first, because they are auto-verified, so results 
 - **Off track:** every row of the acquisition table since Oct 6 is at 0 qualified. The blocker is now merges, not ideas: three green PRs wait, and the only working channel ships inside one of them.
 - **Plan change:** order by leverage. The broken accept/cancel flow (PR #14) goes first, then money integrity (PR #12), then the age rule (PR #13). The channel stays A1 because it needs no send.
 
-## This week (Dec 1 to 7)
+## Review 2026-12-07 (week A1 second attempt, Dec 1 to 7)
 
-1. **Broken flow: merge PR #14.** Accepting or cancelling a challenge fails on `main` today; #14 fixes it and adds the security controls from the Nov 25 audit. Set `DATA_ENCRYPTION_KEY` in Vercel first.
-2. **Money integrity: merge PR #12.** Fixes the live double-settle bug, turns on the ledger check, daily summary and CI, and deploys `llms.txt` plus the page Q&A (the A1 channel).
-3. **Trust/legal and acquisition: merge PR #13 (18+ everywhere), then A1 (2nd).** Claude watches assistant refs daily and adds "18+" to `llms.txt` once #13 is live. Flavien's post and 5 duel links remain the fastest extra boost.
+- **Qualified players: 0 vs 20 target.** Every morning's request-path count (Dec 1 to 7) showed only `/api/challenges` and `/api/news`, 3 to 18 requests a day: 0 new accounts, 0 qualified, 0 flagged. Running total: **0 qualified, 1 account** after nine weeks.
+- **Cost and retention:** €0 cash; CLU cost per qualified player undefined. D7 of last week's cohort: no cohort. D30 of the Nov 2 to 8 cohort: empty. The Nov 22 account has made no signed-in call since.
+- **Best / worst channel:** unchanged; AI referral is still the only one that ever produced an account, and its new material is not live.
+- **Stage metrics:** weekly active 0, settled duels/week 0, dispute rate 0. **Escrow invariant: check built, not running.**
+- **Shipped:** nothing. No merge on `main` since Oct 12; PRs #12, #13 and #14 green and waiting. Code held so as not to stack a fourth PR on them.
+- **Off track:** every row since Oct 6 is at 0. Stage 2 (Dec 31) cannot be met. The blocker is the same three merges.
+
+## This week (Dec 8 to 14)
+
+1. **Broken flow: merge PR #14** (accept and cancel fail on `main`). Set `DATA_ENCRYPTION_KEY` in Vercel first.
+2. **Money integrity: merge PR #12** (double-settle fix, ledger check, CI, `llms.txt` and the page Q&A that make A1 live).
+3. **Trust/legal: merge PR #13 (18+).** Then Claude adds "18+" to `llms.txt` and runs A1 (3rd). Flavien's post and 5 duel links stay the fastest extra boost.
 
 Next: branch protection on `main` (SECURITY.md #2); Stripe refund and chargeback handling in the ledger; named admin accounts with MFA (SECURITY.md #1); idempotency keys on escrow; run `node tools/indexnow.mjs`; delete the unused `p2p.js`.

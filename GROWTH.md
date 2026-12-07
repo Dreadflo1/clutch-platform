@@ -181,3 +181,16 @@ What to change: make AI-assistant referrals the week's channel (A1). `llms.txt` 
 | Visitors | not measurable | Web Analytics off; 0 to 15 API requests a day |
 
 What to change: nothing in the channel. A1 could not run because `llms.txt` and the page Q&A are unmerged (PR #12). Keep A1 for Dec 1 to 7 and get the merges done.
+
+### Week A1 second attempt (Dec 1 to 7), reviewed 2026-12-07
+
+| Number | Value | How measured |
+|---|---|---|
+| New qualified players | **0** vs 20 | daily request-path counts Dec 1 to 7: no `/api/auth` calls |
+| New accounts / flagged | 0 / 0 | same reads |
+| Running total | **0 qualified, 1 account** | nine weeks |
+| CLU and cash cost per qualified player | undefined; €0 cash | |
+| D7 / D30 | no cohort / empty cohort | |
+| Visitors | not measurable | Web Analytics off; 3 to 18 API requests a day |
+
+What to change: nothing new can reach players until PR #12 is merged; keep A1.
