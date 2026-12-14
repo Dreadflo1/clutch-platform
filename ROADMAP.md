@@ -144,3 +144,5 @@ _Revue 2026-11-23 : `llms.txt` ajouté le 23/11 (PR #12). Premier compte réel l
 _Revue 2026-11-30 : Q&R « défier un ami en 1v1 » ajoutée sur les six pages de jeu (24/11, PR #12). PR #12, #13 (18+) et #14 (sécurité) vertes mais non fusionnées ; `main` inchangé depuis le 12/10. 0 nouveau compte cette semaine._
 
 _Revue 2026-12-07 : rien de livré cette semaine. PR #12, #13 et #14 toujours non fusionnées ; 0 nouveau compte._
+
+_Revue 2026-12-14 : rien de livré. PR #12, #13 et #14 toujours non fusionnées ; 0 nouveau compte._

@@ -194,3 +194,16 @@ What to change: nothing in the channel. A1 could not run because `llms.txt` and 
 | Visitors | not measurable | Web Analytics off; 3 to 18 API requests a day |
 
 What to change: nothing new can reach players until PR #12 is merged; keep A1.
+
+### Week A1 third attempt (Dec 8 to 14), reviewed 2026-12-14
+
+| Number | Value | How measured |
+|---|---|---|
+| New qualified players | **0** vs 20 | daily request-path counts Dec 8 to 14: no `/api/auth` calls |
+| New accounts / flagged | 0 / 0 | same reads |
+| Running total | **0 qualified, 1 account** | ten weeks |
+| CLU and cash cost per qualified player | undefined; €0 cash | |
+| D7 / D30 | no cohort / empty cohort | |
+| Visitors | not measurable | Web Analytics off; 5 to 19 API requests a day; one LoL Riot ID lookup on Dec 11 |
+
+What to change: nothing can reach players until PR #12 is merged; keep A1.
