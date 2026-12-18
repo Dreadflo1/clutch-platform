@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /blog/posts/
 Sitemap: https://www.clutch.best/sitemap.xml
