@@ -146,3 +146,5 @@ _Revue 2026-11-30 : Q&R « défier un ami en 1v1 » ajoutée sur les six pages d
 _Revue 2026-12-07 : rien de livré cette semaine. PR #12, #13 et #14 toujours non fusionnées ; 0 nouveau compte._
 
 _Revue 2026-12-14 : rien de livré. PR #12, #13 et #14 toujours non fusionnées ; 0 nouveau compte._
+
+_Revue 2026-12-21 : rien de livré. PR #12, #13 et #14 toujours non fusionnées ; 0 nouveau compte, 0 requête API depuis le 17/12._

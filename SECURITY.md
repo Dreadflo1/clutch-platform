@@ -54,3 +54,5 @@ _Review 2026-11-30: age flag closed by Flavien's 18+ decision (Nov 25, PR #13). 
 _Review 2026-12-07: no control closed. PR #14 (security) and PR #12 (CI) still unmerged; branch protection still off._
 
 _Review 2026-12-14: no control closed. PR #14 (security) and PR #12 (CI) still unmerged; branch protection still off._
+
+_Review 2026-12-21: no control closed. PR #14 (security) and PR #12 (CI) still unmerged; branch protection still off._

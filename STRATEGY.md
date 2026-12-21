@@ -105,7 +105,8 @@ Still missing, to build in week 0:
 | A1 | Nov 24 to 30 | **AI-assistant referrals** (new, runs without Flavien): `llms.txt` shipped Nov 23; Claude makes the SEO pages answer the questions people ask assistants ("where can I 1v1 my friend in LoL / Valorant"). Flavien's send stays open. | 20 | 20 || **0 qualified, 0 new accounts** (every daily read Nov 24 to 30). `llms.txt` and the page Q&A sit in unmerged PR #12, so neither is live yet. The Nov 22 account made no signed-in calls. |
 | A1 (2nd) | Dec 1 to 7 | AI-assistant referrals again, live once PR #12 is merged (deploys `llms.txt` and the six page Q&As). Flavien's post and 5 duel links stay the fastest boost. | 20 | 20 || **0 qualified, 0 new accounts** (every daily read Dec 1 to 7). PR #12 still unmerged, so the channel was never live. |
 | A1 (3rd) | Dec 8 to 14 | Same: AI-assistant referrals, live only once PR #12 is merged. | 20 | 20 || **0 qualified, 0 new accounts** (every daily read Dec 8 to 14). One visitor looked up a LoL Riot ID on Dec 11 without signing up. PR #12 still unmerged. |
-| A1 (4th) | Dec 15 to 21 | Same, live only once PR #12 is merged. | 20 | 20 | |
+| A1 (4th) | Dec 15 to 21 | Same, live only once PR #12 is merged. | 20 | 20 || **0 qualified, 0 new accounts** (every daily read Dec 15 to 21). No API calls at all from Dec 17. PR #12 still unmerged. |
+| A1 (5th) | Dec 22 to 28 | Same, live only once PR #12 is merged. | 20 | 20 | |
 
 _Re-baselined 2026-11-02 (Claude's stated default, no answer from Flavien): the +20/week pace now starts in the first week a channel actually runs. Weeks 0 to 3 stay above as the record. Next row: week R1, Flavien's post and 5 duel links, target 20 qualified. R1 did not run (Nov 3 to 9, Nov 10 to 16), so it carried over to Nov 17 to 23. From Nov 24 the row is A1, the first channel that runs without a send._
 
@@ -226,10 +227,19 @@ Focus games: LoL and Valorant first, because they are auto-verified, so results 
 - **Shipped:** nothing. `main` unchanged since Oct 12; PRs #12, #13, #14 green and waiting.
 - **Off track:** ten weeks at 0 qualified. Stage 2 (Dec 31) is missed.
 
-## This week (Dec 15 to 21)
+## Review 2026-12-21 (week A1 fourth attempt, Dec 15 to 21)
+
+- **Qualified players: 0 vs 20 target.** Daily request-path counts: 13, 7 and 6 requests on Dec 15 to 17 reads, then **0 requests on the Dec 18 to 21 reads**. No `/api/auth` calls. 0 new accounts, 0 qualified, 0 flagged. Running total: **0 qualified, 1 account** after eleven weeks.
+- **Traffic drop:** production deployment READY, domain verified and correctly configured, no runtime errors (checked Dec 18 and 19). So the site is up and simply has no visitors loading the home page.
+- **Cost and retention:** €0 cash; CLU cost per qualified player undefined. D7: no cohort. D30 of the Nov 16 to 22 cohort: the one Nov 22 account, not returned (0 of 1).
+- **Stage metrics:** weekly active 0, settled duels/week 0, dispute rate 0. **Escrow invariant: check built, not running.**
+- **Shipped:** nothing. `main` unchanged since Oct 12; PRs #12, #13, #14 green and waiting.
+- **Off track:** eleven weeks at 0 qualified; Stage 2 (Dec 31) will be missed.
+
+## This week (Dec 22 to 28)
 
 1. **Broken flow: merge PR #14** (accept and cancel fail on `main`). Set `DATA_ENCRYPTION_KEY` in Vercel first.
 2. **Money integrity: merge PR #12** (double-settle fix, ledger check, CI, `llms.txt` and the page Q&A that make A1 live).
-3. **Trust/legal: merge PR #13 (18+)**, then A1 (4th). Flavien's post and 5 duel links stay the fastest extra boost.
+3. **Trust/legal: merge PR #13 (18+)**, then A1 (5th). Flavien's post and 5 duel links stay the fastest extra boost.
 
 Next: branch protection on `main` (SECURITY.md #2); Stripe refund and chargeback handling in the ledger; named admin accounts with MFA (SECURITY.md #1); idempotency keys on escrow; run `node tools/indexnow.mjs`; delete the unused `p2p.js`.

@@ -207,3 +207,16 @@ What to change: nothing new can reach players until PR #12 is merged; keep A1.
 | Visitors | not measurable | Web Analytics off; 5 to 19 API requests a day; one LoL Riot ID lookup on Dec 11 |
 
 What to change: nothing can reach players until PR #12 is merged; keep A1.
+
+### Week A1 fourth attempt (Dec 15 to 21), reviewed 2026-12-21
+
+| Number | Value | How measured |
+|---|---|---|
+| New qualified players | **0** vs 20 | daily request-path counts Dec 15 to 21: no `/api/auth` calls |
+| New accounts / flagged | 0 / 0 | same reads |
+| Running total | **0 qualified, 1 account** | eleven weeks |
+| CLU and cash cost per qualified player | undefined; €0 cash | |
+| D7 / D30 | no cohort / 0 of 1 (Nov 22 account) | |
+| Visitors | not measurable | Web Analytics off; 6 to 13 API requests a day, then 0 from Dec 17 |
+
+What to change: nothing can reach players until PR #12 is merged; keep A1.
