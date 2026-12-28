@@ -56,3 +56,5 @@ _Review 2026-12-07: no control closed. PR #14 (security) and PR #12 (CI) still u
 _Review 2026-12-14: no control closed. PR #14 (security) and PR #12 (CI) still unmerged; branch protection still off._
 
 _Review 2026-12-21: no control closed. PR #14 (security) and PR #12 (CI) still unmerged; branch protection still off._
+
+_Review 2026-12-28: no control closed. Site down (Vercel account blocked, 402). PR #14 and PR #12 still unmerged; branch protection still off._

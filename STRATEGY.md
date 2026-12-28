@@ -106,7 +106,8 @@ Still missing, to build in week 0:
 | A1 (2nd) | Dec 1 to 7 | AI-assistant referrals again, live once PR #12 is merged (deploys `llms.txt` and the six page Q&As). Flavien's post and 5 duel links stay the fastest boost. | 20 | 20 || **0 qualified, 0 new accounts** (every daily read Dec 1 to 7). PR #12 still unmerged, so the channel was never live. |
 | A1 (3rd) | Dec 8 to 14 | Same: AI-assistant referrals, live only once PR #12 is merged. | 20 | 20 || **0 qualified, 0 new accounts** (every daily read Dec 8 to 14). One visitor looked up a LoL Riot ID on Dec 11 without signing up. PR #12 still unmerged. |
 | A1 (4th) | Dec 15 to 21 | Same, live only once PR #12 is merged. | 20 | 20 || **0 qualified, 0 new accounts** (every daily read Dec 15 to 21). No API calls at all from Dec 17. PR #12 still unmerged. |
-| A1 (5th) | Dec 22 to 28 | Same, live only once PR #12 is merged. | 20 | 20 | |
+| A1 (5th) | Dec 22 to 28 | Same, live only once PR #12 is merged. | 20 | 20 | **0 qualified, 0 new accounts.** The site answered 402 (Vercel account blocked) on every daily check Dec 22 to 28, so no channel could run. |
+| A1 (6th) | Dec 29 to Jan 4 | Same, but only after the Vercel block is cleared and PR #12 is merged. | 20 | 20 | |
 
 _Re-baselined 2026-11-02 (Claude's stated default, no answer from Flavien): the +20/week pace now starts in the first week a channel actually runs. Weeks 0 to 3 stay above as the record. Next row: week R1, Flavien's post and 5 duel links, target 20 qualified. R1 did not run (Nov 3 to 9, Nov 10 to 16), so it carried over to Nov 17 to 23. From Nov 24 the row is A1, the first channel that runs without a send._
 
@@ -236,10 +237,19 @@ Focus games: LoL and Valorant first, because they are auto-verified, so results 
 - **Shipped:** nothing. `main` unchanged since Oct 12; PRs #12, #13, #14 green and waiting.
 - **Off track:** eleven weeks at 0 qualified; Stage 2 (Dec 31) will be missed.
 
-## This week (Dec 22 to 28)
+## Review 2026-12-28 (week A1 fifth attempt, Dec 22 to 28)
 
-1. **Broken flow: merge PR #14** (accept and cancel fail on `main`). Set `DATA_ENCRYPTION_KEY` in Vercel first.
-2. **Money integrity: merge PR #12** (double-settle fix, ledger check, CI, `llms.txt` and the page Q&A that make A1 live).
-3. **Trust/legal: merge PR #13 (18+)**, then A1 (5th). Flavien's post and 5 duel links stay the fastest extra boost.
+- **Qualified players: 0 vs 20 target.** 0 new accounts, 0 qualified, 0 flagged. Running total: **0 qualified, 1 account** after twelve weeks.
+- **Site down all week.** https://www.clutch.best answered `402 DEPLOYMENT_DISABLED` on every daily check Dec 22 to 28: the Vercel account is blocked. This is the real cause of the zero traffic since Dec 17; the Dec 21 review's "site is up" was wrong (it read deployment state, not the live page).
+- **Cost and retention:** €0 cash; CLU cost per qualified player undefined. D7: no cohort. D30 of the Nov 23 to 29 cohort: empty.
+- **Stage metrics:** weekly active 0, settled duels/week 0, dispute rate 0. **Escrow invariant: check built, not running.**
+- **Shipped:** nothing. `main` unchanged since Oct 12; PRs #12, #13, #14 green and waiting.
+- **Off track:** twelve weeks at 0 qualified. Stage 2 (Dec 31) is missed.
+
+## This week (Dec 29 to Jan 4)
+
+1. **Broken flow: clear the Vercel account block** (team "Flo's projects"). Until then every page returns 402 and nothing else matters.
+2. **Broken flow and money integrity: merge PR #14, then PR #12.** Set `DATA_ENCRYPTION_KEY` in Vercel before #14.
+3. **Trust/legal: merge PR #13 (18+)**, then A1 (6th) goes live with `llms.txt` and the page Q&A.
 
 Next: branch protection on `main` (SECURITY.md #2); Stripe refund and chargeback handling in the ledger; named admin accounts with MFA (SECURITY.md #1); idempotency keys on escrow; run `node tools/indexnow.mjs`; delete the unused `p2p.js`.

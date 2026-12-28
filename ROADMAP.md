@@ -148,3 +148,5 @@ _Revue 2026-12-07 : rien de livré cette semaine. PR #12, #13 et #14 toujours no
 _Revue 2026-12-14 : rien de livré. PR #12, #13 et #14 toujours non fusionnées ; 0 nouveau compte._
 
 _Revue 2026-12-21 : rien de livré. PR #12, #13 et #14 toujours non fusionnées ; 0 nouveau compte, 0 requête API depuis le 17/12._
+
+_Revue 2026-12-28 : rien de livré. Site hors ligne (compte Vercel bloqué, 402). PR #12, #13 et #14 toujours non fusionnées ; 0 nouveau compte._

@@ -220,3 +220,16 @@ What to change: nothing can reach players until PR #12 is merged; keep A1.
 | Visitors | not measurable | Web Analytics off; 6 to 13 API requests a day, then 0 from Dec 17 |
 
 What to change: nothing can reach players until PR #12 is merged; keep A1.
+
+### Week A1 fifth attempt (Dec 22 to 28), reviewed 2026-12-28
+
+| Number | Value | How measured |
+|---|---|---|
+| New qualified players | **0** vs 20 | site returned 402 on every daily check |
+| New accounts / flagged | 0 / 0 | same |
+| Running total | **0 qualified, 1 account** | twelve weeks |
+| CLU and cash cost per qualified player | undefined; €0 cash | |
+| D7 / D30 | no cohort / empty | |
+| Visitors | 0 | production disabled by Vercel (402) since about Dec 17 |
+
+What to change: clear the Vercel block first; no channel can run while the site is down.
