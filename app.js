@@ -436,9 +436,9 @@ function _fdSteps() {
     { done: riot, title: 'Link your Riot ID', doneTitle: 'Riot ID linked',
       sub: 'Riot checks your LoL and Valorant results. Nobody argues.', doneSub: riot ? accts.riot.name : '',
       cta: 'Link my Riot ID', act: 'fdLinkRiot()' },
-    { done: played, title: 'Post or accept a challenge', doneTitle: 'Challenge on the board',
-      sub: 'Pick a verified mode, or take an open one from the Duel Board.', doneSub: 'Your first challenge is in.',
-      cta: 'Open the Duel Board', act: 'fdOpenBoard()' },
+    { done: played, title: 'Create your private duel', doneTitle: 'Duel created',
+      sub: 'Pick a verified mode. Two people, one link, no crowd needed.', doneSub: 'Your first duel is in.',
+      cta: 'Create a duel', act: 'fdCreateDuel()' },
     { done: sent, title: 'Send the link to your rival', doneTitle: 'Link sent',
       sub: 'They open it, accept, and the game API settles it.', doneSub: 'Now go win it.',
       cta: 'Challenge a friend', act: 'challengeAFriend()' }
@@ -515,6 +515,11 @@ function fdLoadStats() {
 function fdOpenBoard() {
   if (!_fdIsSigned()) { quickConnect(); return; }
   goTo('board');
+}
+// The private duel link is the main entry (adopted rule 4): two people, one link.
+function fdCreateDuel() {
+  if (!_fdIsSigned()) { quickConnect(); return; }
+  goTo('create');
 }
 // "Challenge a friend": the rival loop. A visitor signs up first; a player
 // re-shares their last duel link, or builds a duel to get one.
@@ -695,7 +700,7 @@ function submitAuth(e, mode) {
   }
   fetch((ARENA_CONFIG.API_BASE || '') + '/api/auth/email', {
     method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ mode: mode, email: email, password: password, name: name, dob: dob, ref: _campaignRef() })
+    body: JSON.stringify({ mode: mode, email: email, password: password, name: name, dob: dob, ref: _campaignRef(), invite: _inviteCode() })
   }).then(function(res){ return res.json().catch(function(){ return {}; }).then(function(data){ return { ok: res.ok, data: data }; }); })
     .then(async function(r){
       if (!r.ok || !r.data.token) { toast(r.data.error || 'Sign-in failed', 'error'); restore(); return; }
@@ -1087,7 +1092,7 @@ async function connectMeta() {
     var authRes = await fetch((ARENA_CONFIG.API_BASE || '') + '/api/auth/metamask', {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ addr: addr, signature: signature, ref: _campaignRef() })
+      body: JSON.stringify({ addr: addr, signature: signature, ref: _campaignRef(), invite: _inviteCode() })
     });
     var authData = await authRes.json();
     if (!authData.token) { toast(authData.error || 'Auth failed','error'); return; }
@@ -1143,7 +1148,7 @@ async function onTelegramAuth(user) {
   if (!user || !user.id || !user.hash) { toast('Invalid Telegram auth', 'error'); return; }
   closeModal('telegram-login-modal');
   try {
-    var res = await fetch((ARENA_CONFIG.API_BASE || '') + '/api/auth/telegram' + (_campaignRef() ? '?ref=' + encodeURIComponent(_campaignRef()) : ''), {
+    var res = await fetch((ARENA_CONFIG.API_BASE || '') + '/api/auth/telegram' + (_campaignRef() ? '?ref=' + encodeURIComponent(_campaignRef()) : '') + _inviteQs(_campaignRef() ? '&' : '?'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(user)
@@ -1180,6 +1185,8 @@ function connectWC() { toast('WalletConnect coming soon','info'); }
 // mints a CLUTCH JWT and /authed.html posts it back — see the listener below.
 // Campaign tag captured at boot (see boot()); '' when none.
 function _campaignRef() { try { return sessionStorage.getItem('clutch_ref') || ''; } catch(e) { return ''; } }
+function _inviteCode() { try { return sessionStorage.getItem('clutch_invite') || ''; } catch(e) { return ''; } }
+function _inviteQs(sep) { var i = _inviteCode(); return i ? sep + 'invite=' + encodeURIComponent(i) : ''; }
 
 async function loginWithDiscord() {
   try {
@@ -1195,7 +1202,7 @@ async function loginWithDiscord() {
   }
   var w = 520, h = 760;
   var left = Math.max(0, (screen.width - w) / 2), top = Math.max(0, (screen.height - h) / 2);
-  window.open((ARENA_CONFIG.API_BASE || '') + '/api/oauth/discord?mode=authorize&login=1' + (_campaignRef() ? '&ref=' + encodeURIComponent(_campaignRef()) : ''),
+  window.open((ARENA_CONFIG.API_BASE || '') + '/api/oauth/discord?mode=authorize&login=1' + (_campaignRef() ? '&ref=' + encodeURIComponent(_campaignRef()) : '') + _inviteQs('&'),
     'clutch_oauth', 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top);
   toast('Opening Discord sign-in…', 'info');
 }
@@ -1332,6 +1339,9 @@ async function restoreSession() {
     // utm_source[:utm_campaign]; a shared duel link counts as a duel invite.
     var ref = params.get('ref') || (params.get('utm_source') ? params.get('utm_source') + (params.get('utm_campaign') ? ':' + params.get('utm_campaign') : '') : '') || (join ? 'duel-invite' : '');
     if (ref) { try { sessionStorage.setItem('clutch_ref', ref.slice(0, 64)); } catch(e){} }
+    // Server duel link: remember which duel invited this visitor, so a new account
+    // can be linked to the friend who sent it (play credit after a verified duel).
+    if (join && /^CH_\d+_[0-9a-f]{8}$/.test(join)) { try { sessionStorage.setItem('clutch_invite', join); } catch(e){} }
     restoreSession().then(function(ok){
       var dep = params.get('deposit');
       if (dep === 'success') {
@@ -1808,6 +1818,7 @@ function showQRModal(duel, code){
       + (isFree ? '' : row('Winner earns', win.toLocaleString() + ' CLU'))
       + row('Expires', expH + 'h')
     + '</div>'
+    + (/^CH_\d+_[0-9a-f]{8}$/.test(String(duel.id || '')) ? '<div class="qr-credit-note">If your friend is new to Clutch and signs up from this link, you both get <b>+100 CLU play credit</b> once their first duel is verified by the game API. In-app credit to keep playing, no cash value. Up to 5 friends.</div>' : '')
     + '<div style="display:flex;flex-direction:column;gap:8px">'
       + '<div style="display:flex;gap:8px">'
         + '<input id="qr-code-field" readonly value="' + String(code).replace(/"/g, '&quot;') + '" style="flex:1;min-width:0;background:var(--l2);border:1px solid var(--b);border-radius:10px;padding:10px 12px;color:var(--txt);font-size:11px;font-family:monospace"/>'
@@ -3622,12 +3633,13 @@ function txTypeLabel(t) {
     case 'refund': return 'Refund';
     case 'payout': return 'Payout';
     case 'fee': return 'Fee';
+    case 'play_credit': return 'Play credit (no cash value)';
     default: return (t.type || 'tx').replace(/_/g,' ');
   }
 }
 
 function txTypeColor(t) {
-  if (t.type === 'deposit' || t.type === 'refund' || t.type === 'payout') return 'var(--acc)';
+  if (t.type === 'deposit' || t.type === 'refund' || t.type === 'payout' || t.type === 'play_credit') return 'var(--acc)';
   if (t.type === 'withdraw' || t.type === 'escrow_lock' || t.type === 'fee') return 'var(--red)';
   return 'var(--txt2)';
 }
@@ -3693,7 +3705,7 @@ function renderTokens() {
   var tpbBal = document.getElementById('tok-balance'); if (tpbBal) tpbBal.textContent = bal.toLocaleString();
   var tpbEscrow = document.getElementById('tok-escrow'); if (tpbEscrow) tpbEscrow.textContent = escrow.toLocaleString();
   var tpbPrice = document.getElementById('tpb-price'); if (tpbPrice) tpbPrice.textContent = '$' + rate.toFixed(2);
-  var tpbChange = document.getElementById('tpb-change'); if (tpbChange) tpbChange.textContent = '+2.4%';
+  var tpbChange = document.getElementById('tpb-change'); if (tpbChange) tpbChange.textContent = '';
   var tpbPortfolio = document.getElementById('tok-portfolio'); if (tpbPortfolio) tpbPortfolio.textContent = '$' + (bal*rate).toFixed(2);
   var firstBanner = document.getElementById('first-buy-banner');
   if (firstBanner) {
@@ -3703,10 +3715,12 @@ function renderTokens() {
   if (!br) return;
   if (typeof BUNDLES === 'undefined') { br.innerHTML = '<div style="padding:32px;color:var(--txt3)">Loading bundles…</div>'; return; }
   br.innerHTML = BUNDLES.map(function(b) {
-    var bonus = b.bonus || 0;
-    var bonusTxt = bonus > 0 ? ('+ ' + bonus.toLocaleString() + ' bonus') : ' ';
+    // Show exactly what the server credits (usd / CLU_USD_RATE, api/_payments.js).
+    // There is no purchase bonus, so none is advertised.
+    var bonusTxt = ' ';
     var badgeHtml = b.badge ? ('<div class="bc-badge ' + (b.cls||'').replace('pop','popular').replace('val','value') + '">' + b.badge + '</div>') : '';
-    var totalClu = (b.clu||0) + bonus;
+    var usd = Number(String(b.price || '').replace(/[^0-9.]/g, '')) || 0;
+    var totalClu = Math.floor(usd / rate);
     return '<div class="bundle-card ' + (b.cls||'') + '" onclick="openDepositModal(\''+b.id+'\')">'
       + badgeHtml
       + '<div class="bc-icon">' + b.icon + '</div>'

@@ -83,7 +83,7 @@ export default async function handler(req, res) {
     await grantBalance(userId, STARTING_BALANCE); // creates the wallet + counts the grant, atomically
     await kvSet(`txlog:${userId}`, []);
     await confirmAge(userId, body.dob); // record the 18+ confirmation
-    await registerAccount(userId, { via: 'email', req, ref: body.ref });
+    await registerAccount(userId, { via: 'email', req, ref: body.ref, invite: body.invite });
 
     const token = signJwt({ sub: userId, addr: null, via: 'email', name });
     return res.status(200).json({ token, user: { id: userId, addr: null, name, via: 'email' } });

@@ -64,7 +64,7 @@ export default async function handler(req, res) {
     await kvSet(userId, user);
     await grantBalance(userId, STARTING_BALANCE); // creates the wallet + counts the grant, atomically
     await kvSet(`txlog:${userId}`, []);
-    await registerAccount(userId, { via: 'metamask', req, ref: body.ref });
+    await registerAccount(userId, { via: 'metamask', req, ref: body.ref, invite: body.invite });
   }
 
   // 5. Issue JWT
