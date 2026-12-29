@@ -316,8 +316,14 @@ function renderPlayers(p){
   var r = p.retention || {};
   var onTrack = (p.qualifiedThisWeek || 0) >= (p.target || 20);
   document.getElementById('pweek').textContent = p.week || '';
+  var act = p.activation || {};
+  var actOk = act.ratePct != null && act.ratePct >= (act.targetPct || 30);
   document.getElementById('pstats').innerHTML =
-      statCard('t-acc', 'i-trophy', '<span class="' + (onTrack ? 'ontrack' : 'offtrack') + '">' + (p.qualifiedThisWeek || 0) + '</span> / ' + (p.target || 20), 'Real players this week')
+      // Primary metrics (adopted 2026-12-29): first verified duelists and duel activation rate.
+      // Targets are starting values, re-baselined after the first 20 to 30 accounts.
+      statCard('t-acc', 'i-trophy', (p.verifiedDuelists || 0) + ' / ' + (p.verifiedDuelistsTarget || 20), 'First verified duelists')
+    + statCard('t-pur', 'i-check', act.ratePct == null ? '—' : '<span class="' + (actOk ? 'ontrack' : 'offtrack') + '">' + act.ratePct + '%</span>', 'Duel activation, ' + (act.windowDays || 7) + ' days (start target ' + (act.targetPct || 30) + '%, ' + (act.cohort || 0) + ' accounts)')
+    + statCard('t-acc', 'i-trophy', '<span class="' + (onTrack ? 'ontrack' : 'offtrack') + '">' + (p.qualifiedThisWeek || 0) + '</span> / ' + (p.target || 20), 'Real players this week')
     + statCard('t-pur', 'i-check', p.qualifiedTotal || 0, 'Real players total')
     + statCard('t-neutral', 'i-key', p.newAccountsThisWeek || 0, 'New accounts this week')
     + statCard('t-gold', 'i-equal', p.qualifyRatePct == null ? '—' : p.qualifyRatePct + '%', 'Become real players')

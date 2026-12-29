@@ -14,7 +14,8 @@
  * out of the wallets bumps one running total IN THE SAME Lua script as the balance
  * change, so a counter can never disagree with the balances it describes (a lost
  * KV response leaves both applied or both not). Fields, all integer CLU:
- *   grants       free CLU created at sign-up (grantBalance)
+ *   grants       free CLU: the sign-up grant (grantBalance) and referral play
+ *                credit (_referral.js), never cashable
  *   deposits     verified deposits credited (and the dev-only faucet)
  *   withdrawals  CLU debited for a payout request, minus failed payouts refunded
  *   fees         platform commission withheld at settlement or draw refund

@@ -47,8 +47,8 @@ await t('day counters recorded at the event points', async () => {
 await t('summary for the previous UTC day, with running totals', async () => {
   const s = await R.buildDailySummary(now + DAY);
   assert.equal(s.date, today);
-  assert.deepEqual(s.day, { accounts: 9, qualified: 2, flagged: 2, duels: 5 });
-  assert.deepEqual(s.totals, { accounts: 10, qualified: 2, flagged: 2, duels: 5 });
+  assert.deepEqual(s.day, { accounts: 9, qualified: 2, flagged: 2, duels: 5, verifiedDuelists: 0 });
+  assert.deepEqual(s.totals, { accounts: 10, qualified: 2, flagged: 2, duels: 5, verifiedDuelists: 0 });
   assert.deepEqual(Object.keys(s.bySource), ['discord-fr', 'duel-invite', 'farm', 'direct']);
   assert.deepEqual(s.bySource.farm, { accounts: 5, qualified: 0 });
   assert.equal(s.target, 20);

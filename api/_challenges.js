@@ -12,6 +12,7 @@ import { kvGet, kvSet, kvListPush, kvListRange } from './_kv.js';
 import { refundEscrow, settleEscrow, BalanceError } from './_balance.js';
 import { recordSettlement } from './_userstats.js';
 import { recordDuel } from './_registry.js';
+import { releaseReferralCredit } from './_referral.js';
 
 const OPEN_KEY = 'challenges:open';
 const ACTIVE_KEY = 'challenges:active';
@@ -135,8 +136,14 @@ export async function settleToWinner(ch, winnerId, loserId) {
   } catch (e) {
     console.warn('[settleToWinner] stats update failed', e?.message);
   }
-  // Player registry (qualified-player counting). Best-effort, never blocks money.
-  await recordDuel(winnerId, loserId, ch.settledAt);
+  // Player registry (qualified players, first verified duelists). Best-effort,
+  // never blocks money. ch.verified = the game API confirmed the result.
+  const firstVerified = await recordDuel(winnerId, loserId, ch.settledAt, { verified: !!ch.verified });
+  // Referral play credit is released only at the referred player's first
+  // API-verified duel (never at sign-up). Best-effort, never blocks the settlement.
+  for (const uid of firstVerified || []) {
+    try { await releaseReferralCredit(uid); } catch (e) { console.warn('[settleToWinner] referral credit failed', e?.message); }
+  }
   // Public "latest verified results" feed. Best-effort, never blocks money.
   try {
     await kvListPush(SETTLED_KEY, publicResult(ch), SETTLED_MAX);

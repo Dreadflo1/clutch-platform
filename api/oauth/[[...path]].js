@@ -264,6 +264,9 @@ export default async function handler(req, res) {
     // Campaign tag for attribution (registry), sanitized server-side on use.
     const ref = (url.searchParams.get('ref') || '').replace(/[^A-Za-z0-9_.:-]/g, '').slice(0, 64);
     if (ref) cookies.push(`clutch_oauth_ref=${ref}; Path=/; SameSite=Lax; HttpOnly; Secure; Max-Age=900`);
+    // Private duel link the player arrived from (referral play credit), checked server-side on use.
+    const invite = url.searchParams.get('invite') || '';
+    if (/^CH_\d+_[0-9a-f]{8}$/.test(invite)) cookies.push(`clutch_oauth_invite=${invite}; Path=/; SameSite=Lax; HttpOnly; Secure; Max-Age=900`);
     try { res.setHeader('Set-Cookie', cookies); } catch(e){}
     const qp = new URLSearchParams({
       response_type: 'code',
@@ -291,7 +294,7 @@ export default async function handler(req, res) {
     return finish(res, platform, null, true, 'state mismatch (possible CSRF)');
   }
   // one-time use — clear both flow cookies
-  try { res.setHeader('Set-Cookie', ['clutch_oauth_state=; Path=/; Max-Age=0; SameSite=Lax', 'clutch_oauth_uid=; Path=/; Max-Age=0; SameSite=Lax', 'clutch_oauth_login=; Path=/; Max-Age=0; SameSite=Lax', 'clutch_oauth_ref=; Path=/; Max-Age=0; SameSite=Lax']); } catch (e) {}
+  try { res.setHeader('Set-Cookie', ['clutch_oauth_state=; Path=/; Max-Age=0; SameSite=Lax', 'clutch_oauth_uid=; Path=/; Max-Age=0; SameSite=Lax', 'clutch_oauth_login=; Path=/; Max-Age=0; SameSite=Lax', 'clutch_oauth_ref=; Path=/; Max-Age=0; SameSite=Lax', 'clutch_oauth_invite=; Path=/; Max-Age=0; SameSite=Lax']); } catch (e) {}
 
   let data = null;
   try {
@@ -365,7 +368,7 @@ export default async function handler(req, res) {
         await kvSet(userId, acct);
         await grantBalance(userId, STARTING_BALANCE); // creates the wallet + counts the grant, atomically
         await kvSet(`txlog:${userId}`, []);
-        await registerAccount(userId, { via: platform, req, ref: readCookie(req, 'clutch_oauth_ref') });
+        await registerAccount(userId, { via: platform, req, ref: readCookie(req, 'clutch_oauth_ref'), invite: readCookie(req, 'clutch_oauth_invite') });
       }
       const token = signJwt({ sub: userId, addr: acct.addr, via: acct.via, name: acct.name });
       return finish(res, platform, { name: acct.name, displayName: acct.name }, false, null, { token, login: '1' });

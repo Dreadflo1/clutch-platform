@@ -3,19 +3,27 @@
  * path (email, wallet, Telegram, Discord), plus what it takes to count REAL
  * players and exclude fraud/bots.
  *
+ * A *first verified duelist* is an account that finished at least one duel
+ * whose result the game's own API confirmed (Riot / Steam auto-verify), not a
+ * self-reported or admin-resolved one. That count, and the duel activation
+ * rate (share of new accounts that get there within 7 days), are the primary
+ * progress metrics (STRATEGY.md, adopted rules 2026-12-29). Sign-ups, waitlist
+ * joins and CLU grants are not progress.
+ *
  * A *qualified* player is a distinct account that
  *   1. has a game handle (Riot ID / Steam ID) bound to it (ghandle:* binding),
  *   2. finished at least one settled duel against a different account,
  *   3. is not banned and not flagged as a likely multi-account.
  *
  * Keys:
- *   reg:<userId>          record { userId, via, createdAt, ipHash, ref, handles[], duels, firstDuelAt, lastDuelAt, duelTs[], opponents[], qualifiedAt }
+ *   reg:<userId>          record { userId, via, createdAt, ipHash, ref, referredBy, handles[], duels, firstDuelAt, lastDuelAt,
+ *                         duelTs[], opponents[], qualifiedAt, verifiedDuels, firstVerifiedDuelAt }
  *   reg:all               SET of every registered userId
  *   reg:qualified         SET of qualified userIds
  *   regip:<ipHash>:<week> SET of userIds created from that IP hash that ISO week
  *   regday:<YYYY-MM-DD>   HASH of that UTC day's counters (accounts, qualified, flagged,
- *                         duels, a:<ref>, q:<ref>), expires after ~100 days
- *   regtotals             HASH of running totals for flagged and duels (counted since
+ *                         duels, verifiedDuelists, a:<ref>, q:<ref>), expires after ~100 days
+ *   regtotals             HASH of running totals for flagged, duels and verifiedDuelists (counted since
  *                         this counter shipped; accounts/qualified totals come from the sets)
  *   registry:daily:<day>  JSON daily summary written by the maintenance cron, kept 90 days
  *
@@ -31,6 +39,10 @@ import { auditLog } from './_log.js';
 
 export const STARTING_GRANT = 500;          // CLU every new account receives
 export const WEEKLY_TARGET = 20;            // qualified players per week (STRATEGY.md)
+// Starting values (adopted 2026-12-29), guesses to re-baseline after the first 20 to 30 accounts.
+export const VERIFIED_DUELISTS_TARGET = 20; // first verified duelists, stage target
+export const ACTIVATION_TARGET_PCT = 30;    // share of new accounts with a verified duel...
+export const ACTIVATION_WINDOW_DAYS = 7;    // ...within this many days of sign-up
 export const IP_CLUSTER_LIMIT = 3;          // > this many accounts / IP hash / week = flagged
 export const CLOSED_PAIR_MIN_DUELS = 3;     // only flag a closed pair after this many duels
 const DUEL_TS_CAP = 200;
@@ -130,17 +142,34 @@ export function cleanRef(ref) {
   return s || null;
 }
 
+/**
+ * The account that invited this one: the creator of the server duel whose
+ * private link (?join=CH_...) the new player arrived from. Resolved on the
+ * server from the stored challenge, so a client can only name a real duel
+ * creator, never an arbitrary account. Returns null for anything else.
+ */
+export const INVITE_RE = /^CH_\d+_[0-9a-f]{8}$/;
+export async function referrerFromInvite(invite) {
+  if (!invite || !INVITE_RE.test(String(invite))) return null;
+  const ch = await kvGet(`ch:${invite}`);
+  return (ch && ch.creatorUserId) || null;
+}
+
 // ── writes ───────────────────────────────────────────────────────────
 /**
  * Register a newly created account (exactly once). `req` gives the IP; `ref`
  * is the campaign tag (utm_source / ?ref=). Returns true if newly registered.
  */
-export async function registerAccount(userId, { via = 'unknown', req = null, ref = null, createdAt = Date.now() } = {}) {
+export async function registerAccount(userId, { via = 'unknown', req = null, ref = null, invite = null, createdAt = Date.now() } = {}) {
   try {
     const ipHash = req ? hashIp(clientIp(req)) : null;
+    let referredBy = null;
+    try { referredBy = await referrerFromInvite(invite); } catch (e) { referredBy = null; }
+    if (referredBy === userId) referredBy = null;
     const rec = {
-      userId, via, createdAt, ipHash, ref: cleanRef(ref),
+      userId, via, createdAt, ipHash, ref: cleanRef(ref), referredBy,
       handles: [], duels: 0, firstDuelAt: null, lastDuelAt: null, duelTs: [], opponents: [], qualifiedAt: null,
+      verifiedDuels: 0, firstVerifiedDuelAt: null,
     };
     const created = await kvSetNx(`reg:${userId}`, rec);
     if (!created) return false;
@@ -178,9 +207,15 @@ export async function markHandle(userId, game, handle) {
   }
 }
 
-/** Record a settled duel for both players (called from settleToWinner). */
-export async function recordDuel(aId, bId, ts = Date.now()) {
+/**
+ * Record a settled duel for both players (called from settleToWinner).
+ * `verified` = the result came from the game API (ch.verified), not self-report
+ * or an admin decision. Returns the userIds for whom this was their FIRST
+ * verified duel (the referral play credit is released on that, see _referral.js).
+ */
+export async function recordDuel(aId, bId, ts = Date.now(), { verified = false } = {}) {
   await bumpDaily(['!duels'], ts);
+  const firstVerified = [];
   for (const [me, opp] of [[aId, bId], [bId, aId]]) {
     try {
       await ensureRegistered(me);
@@ -191,12 +226,23 @@ export async function recordDuel(aId, bId, ts = Date.now()) {
       rec.lastDuelAt = ts;
       rec.duelTs = [...(rec.duelTs || []), ts].slice(-DUEL_TS_CAP);
       if (!rec.opponents.includes(opp)) rec.opponents = [...rec.opponents, opp].slice(-OPPONENTS_CAP);
+      let isFirstVerified = false;
+      if (verified) {
+        rec.verifiedDuels = (rec.verifiedDuels || 0) + 1;
+        if (!rec.firstVerifiedDuelAt) { rec.firstVerifiedDuelAt = ts; isFirstVerified = true; }
+      }
       await kvSet(`reg:${me}`, rec);
+      if (isFirstVerified) {
+        firstVerified.push(me);
+        await bumpDaily(['!verifiedDuelists'], ts);
+        auditLog('registry.first_verified_duel', { userId: me, via: rec.via, ref: rec.ref, referred: !!rec.referredBy });
+      }
       await maybeQualify(rec);
     } catch (e) {
       console.warn('[registry] recordDuel failed', e?.message);
     }
   }
+  return firstVerified;
 }
 
 // ── qualification & flags ────────────────────────────────────────────
@@ -219,7 +265,7 @@ export function flagsFor(rec, { ipCount = 0, oppRecs = {}, now = Date.now() } = 
   return flags;
 }
 
-async function ipCountFor(rec) {
+export async function ipCountFor(rec) {
   if (!rec.ipHash) return 0;
   return sCard(`regip:${rec.ipHash}:${isoWeek(rec.createdAt)}`);
 }
@@ -321,6 +367,16 @@ export function buildReport(records, { banned = new Set(), ipCounts = {}, now = 
   const newAccounts = createdThisWeek.length;
   const pct = (a, b) => (b ? Math.round((100 * a) / b) : null);
 
+  // Primary metrics: first verified duelists and duel activation rate.
+  // Flagged and banned accounts never count, same rule as qualified players.
+  const clean = rows.filter(x => x.flags.length === 0 && x.r.via !== 'legacy');
+  const verifiedDuelists = clean.filter(x => x.r.firstVerifiedDuelAt);
+  const win = ACTIVATION_WINDOW_DAYS * DAY;
+  // Cohort: accounts old enough to have had the full window.
+  const actCohort = clean.filter(x => now - x.r.createdAt >= win);
+  const activated = actCohort.filter(x => x.r.firstVerifiedDuelAt && x.r.firstVerifiedDuelAt - x.r.createdAt <= win);
+  const pending = clean.filter(x => now - x.r.createdAt < win);
+
   return {
     week: thisWeek,
     target: WEEKLY_TARGET,
@@ -330,6 +386,22 @@ export function buildReport(records, { banned = new Set(), ipCounts = {}, now = 
     newAccountsThisWeek: newAccounts,
     qualifyRatePct: pct(createdThisWeek.filter(x => x.qualified).length, newAccounts),
     cluPerQualifiedThisWeek: qualifiedThisWeek.length ? Math.round((newAccounts * STARTING_GRANT) / qualifiedThisWeek.length) : null,
+    verifiedDuelists: verifiedDuelists.length,
+    verifiedDuelistsThisWeek: verifiedDuelists.filter(x => isoWeek(x.r.firstVerifiedDuelAt) === thisWeek).length,
+    verifiedDuelistsTarget: VERIFIED_DUELISTS_TARGET,
+    activation: {
+      windowDays: ACTIVATION_WINDOW_DAYS,
+      targetPct: ACTIVATION_TARGET_PCT,     // starting threshold, not a benchmark
+      cohort: actCohort.length,             // accounts at least 7 days old
+      activated: activated.length,
+      ratePct: pct(activated.length, actCohort.length),
+      pendingAccounts: pending.length,      // younger than the window, not counted yet
+      pendingActivated: pending.filter(x => x.r.firstVerifiedDuelAt).length,
+    },
+    referrals: {
+      referredAccounts: clean.filter(x => x.r.referredBy).length,
+      referredVerified: verifiedDuelists.filter(x => x.r.referredBy).length,
+    },
     flaggedExcluded: flagged.length,
     flagged: flagged.map(x => ({ userId: x.r.userId, via: x.r.via, flags: x.flags })),
     channels,
@@ -379,6 +451,7 @@ export function summarizeDay(day = {}) {
     qualified: Number(day.qualified) || 0,
     flagged: Number(day.flagged) || 0,
     duels: Number(day.duels) || 0,
+    verifiedDuelists: Number(day.verifiedDuelists) || 0,
     bySource,
   };
 }
@@ -388,6 +461,7 @@ export function formatDailyText(s) {
   const src = Object.entries(s.bySource);
   const lines = [
     `CLUTCH daily summary, ${s.date} (UTC)`,
+    `First verified duelists: ${s.day.verifiedDuelists || 0} (total ${s.totals.verifiedDuelists || 0})`,
     `New accounts: ${s.day.accounts} (total ${s.totals.accounts})`,
     `New qualified players: ${s.day.qualified} (total ${s.totals.qualified})`,
     `Week ${s.week}: ${s.weekQualified} qualified of ${s.target} target`,
@@ -433,6 +507,7 @@ export async function buildDailySummary(now = Date.now()) {
       qualified: await sCard('reg:qualified'),
       flagged: Number(tot.flagged) || 0,
       duels: Number(tot.duels) || 0,
+      verifiedDuelists: Number(tot.verifiedDuelists) || 0,
     },
   };
 }

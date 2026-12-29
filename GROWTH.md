@@ -8,9 +8,11 @@ Two costs, tracked per week and per channel, always divided by **qualified** pla
 
 | Metric | Formula | Target (starting hypothesis) |
 |---|---|---|
-| **CLU cost per player** | CLU granted to all new accounts that week (500 each, incl. ones that never qualify) + CLU referral rewards ÷ new qualified players | ≤ 750 CLU (means ≥ 2 of 3 sign-ups qualify) |
+| **CLU cost per player** | CLU granted to all new accounts that week (500 each, incl. ones that never qualify) + referral play credit (100 each side, per released referral) ÷ new qualified players | ≤ 750 CLU (means ≥ 2 of 3 sign-ups qualify) |
 | **Cash cost per player** | ad spend + ambassador cash rewards + paid tools ÷ new qualified players | €0 in weeks 0 to 2; ≤ €5 in the first ad test, stop any channel above €10 |
 | **Qualify rate** | new qualified ÷ new accounts | ≥ 66% |
+| **First verified duelists** (primary, 2026-12-29) | accounts with at least one API-verified duel, flagged excluded | 20 (stage target) |
+| **Duel activation rate** (primary, 2026-12-29) | accounts with a verified duel within 7 days of sign-up ÷ accounts at least 7 days old | 30% starting threshold, re-baseline after the first 20 to 30 accounts |
 
 Why CLU counts as a cost even though it is free: the 500 CLU is never cashable (withdrawals are capped at net deposits), so it costs no cash today, but every farmed or abandoned account inflates it. A rising CLU cost per player is the first sign of fraud or a leaky onboarding.
 
@@ -33,7 +35,7 @@ A channel that brings players who don't come back is cut, even if its CAC is low
 
 Each item names the principle it uses. None of them may use fake data, fake urgency, or gambling-style hooks.
 
-1. **Every duel is a referral** (viral loop, the Dropbox/PayPal model). A duel needs two people, so "Challenge a friend" is the core action, not an extra. Reward both players with a **badge** when the invited friend qualifies; badges already exist (`api/_badges.js`). No CLU rewards for invites, which would invite farming.
+1. **Every duel is a referral** (viral loop, the Dropbox/PayPal model). A duel needs two people, so "Challenge a friend" is the core action, not an extra. Reward both players with a **badge** when the invited friend qualifies; badges already exist (`api/_badges.js`). **Referral play credit (adopted 2026-12-29):** +100 CLU each side, released only after the referred player's first API-verified duel, never on sign-up; capped at 5 per account; no credit for flagged, banned or same-network accounts. Non-cashable in-app credit, worded as credit to keep playing, never as a payout or earnings. Amount and cap are starting values, tuned after the first cohort. Counted in the CLU cost per player above.
 2. **Founders' 50** (scarcity, reciprocity): the first 50 qualified players get a permanent Founder badge. True scarcity, stated honestly.
 3. **First duel in 10 minutes** (commitment and consistency, activation): sign up, pick a game, link the Riot ID, challenge a friend, in one guided flow. Measure time from sign-up to first duel.
 4. **Rivalry and status** (competence, social identity): rematch button, head-to-head record, Clutch Score and cohorts (already built). People come back to beat a specific person, not a platform.
@@ -51,13 +53,13 @@ Never: near-miss effects, loss-chasing prompts, streak pressure tied to spending
 | Our own product events stored server-side: sign-up, game ID linked, duel created, duel settled (this is the service itself) | Meta / TikTok / Google ad pixels and retargeting | Hidden pixels in images or emails without consent |
 | Cookieless audience measurement (Vercel Web Analytics, or self-hosted Plausible/Umami) | Email open-tracking pixels | Device fingerprinting for marketing |
 | Campaign links (`?utm_source=`, `?ref=`) saved on the account at sign-up for attribution | Server-side conversions API (only for consenting users) | Pinpointing a person's location, buying or scraping data |
-| Hashed IP for fraud detection only, short retention, documented | | Profiling or ad targeting of 16–17 year olds |
+| Hashed IP for fraud detection only, short retention, documented | | Any account, profiling or ad targeting of anyone under 18 |
 
 To build: a consent banner (accept and reject equally visible), the CSP updated for any third party, a privacy policy listing every tool, and a retention rule per data type.
 
 ## 5. Weekly growth numbers (reported in the Monday review)
 
-New qualified players vs 20 · qualify rate · CLU and cash cost per player, by channel · D7 return of last week's cohort · D30 of the cohort a month ago · best and worst channel, and what to change.
+First verified duelists vs 20 · duel activation rate (7 days) · new qualified players vs 20 · qualify rate · CLU and cash cost per player, by channel · D7 return of last week's cohort · D30 of the cohort a month ago · best and worst channel, and what to change.
 
 ### Week 0 (Oct 6 to 12), reviewed 2026-10-12
 

@@ -25,6 +25,16 @@ Guardrails that must hold while SDW grows:
 | Escrow invariant (available + escrow = deposits − withdrawals + free grants − fees) | checked daily, 0 drift |
 | Median time from accept to settle | < 2 h |
 
+## Primary progress metrics (adopted 2026-12-29)
+
+Flavien adopted five growth rules on 2026-12-29 (full text and before/after below, in "Adopted growth rules"). Progress is counted in **qualified players only**:
+
+- **First verified duelists** (count): accounts that completed at least one duel whose result the game API confirmed (Riot / Steam). Self-reported, score-consensus and admin-resolved duels do not count. Flagged and banned accounts never count.
+- **Duel activation rate**: share of new accounts that complete a verified duel within 7 days of sign-up (cohort = accounts at least 7 days old).
+
+**Target: 20 first verified duelists. Activation rate tracked from day one.** Do not report sign-ups, waitlist joins or CLU grants as progress.
+Both numbers are computed by the registry (`api/_registry.js` `buildReport`: `verifiedDuelists`, `activation`), shown first in the admin console (Players) and in the daily Telegram summary ("First verified duelists: N (total M)").
+
 ## Goals by stage
 
 ### Stage 1 — Production-ready free beta · target **2026-11-02**
@@ -89,6 +99,7 @@ Still missing, to build in week 0:
 - **Email**: opt-in only (double opt-in), clear purpose, one-click unsubscribe, no list ever bought or scraped.
 - **Social ads**: small budgets, tightly targeted (age 18+ only for ads, EU, LoL/Valorant interests), creative from the existing ad pages; every claim true; never betting vocabulary.
 - **Communities**: follow each server's rules, post where promotion is allowed, partner with admins rather than spam.
+- **Disclosed participation (adopted 2026-12-29):** join as a disclosed participant: real account, real avatar, bio says you are building clutch.best. No mass DMs, no copy-paste across servers, no alternate accounts. Open with "Have you ever had a 1v1 result disputed because of a screenshot?" or "My friend won't shut up about his win streak." The product name comes after the pain point, never before.
 - **Tone**: fun, bold, direct. Challenge people ("Think you're better than your duo? Prove it."), never casino hype.
 
 ### Week by week
@@ -119,11 +130,46 @@ Focus games: LoL and Valorant first, because they are auto-verified, so results 
 - Settlement: API auto-verify for LoL / Valorant / Dota 2; score consensus (both report, match = pay, mismatch = dispute) for everything else. AI screenshot verification was tried and **dropped**.
 - Fair-ban model: provisional disputes count against both (ban at 3); admin ruling gives the loser a confirmed fault (ban at 2) and exonerates the honest player.
 - Free 500 CLU is playable, never cashable: withdrawals capped at net deposits.
+- Referral play credit (2026-12-29): bonus CLU is released only after the referred player's first API-verified duel; capped at 5 per account; non-cashable, framed as play credit only. Never paid on sign-up. Built in `api/_referral.js`.
+- Duel Board (2026-12-29): keep the honest empty state. De-emphasize the public Duel Board (lower placement, "Early beta" label); the private duel link stays the main entry.
 - Ages: 18+ to sign up and play (matches terms.html). Nobody under 18.
 - Fee 2.5%, charged on any accepted duel that resolves (win, draw, dispute or no-show); a never-accepted duel cancels fully refunded.
 - Terminology: **Challenge** = the open offer, **Duel** = the match. Never "bet", "wager", "odds", "stakes", "winner takes all", "casino".
 - Main domain: clutch.best.
 - Launch market: **Europe first**, free beta before real money (confirmed by Flavien 2026-10-05).
+
+## Adopted growth rules (2026-12-29)
+
+**Rule 1, count qualified players only.** Primary metrics: first verified duelists and duel activation rate (section above). The 30% activation target is a starting threshold, not a proven benchmark: re-baseline after the first 20 to 30 accounts and set the target from observed data.
+
+**Rule 2, referral bonus is paid at the first verified duel.** The referrer's and the referred player's bonus are both released only after the referred account completes its first API-verified duel. Cap per account: 5 qualifying referrals. Bonus CLU stays non-cashable in-app credit with no cash value; copy frames it as credit to keep playing, never as a payout, a reward for wagering or earning, and never implies betting returns.
+How it works in code (PR for this thread): a referred account is one that signed up from a private duel link (`?join=CH_...`); the server resolves the duel's creator as the referrer. On the referred account's first API-verified duel, both get +100 CLU play credit, once (atomic claim). No credit if the referred account is flagged or banned, shares a network hash with the referrer, or the referrer already has 5 credited referrals (then neither side gets it). Counted in `ledger:totals.grants`; withdrawals stay capped at net deposits, so it can never be cashed.
+
+**Rule 3, disclosed participation and fixed opening lines.** See Acquisition rules above. Use the opening lines as the literal first sentence, then earn the right to mention the product.
+
+**Rule 4, Duel Board: de-emphasize, don't hide.** The honest empty state stays visible (hiding it could remove the "find a rival" loop). The private duel link is the primary entry (two people, one link, no crowd needed). The public Duel Board moved below My Duels in the sidebar, carries an "Early beta" label, and the landing's top stat card now promotes the private link instead of the open-challenge count, until the platform has about 10 verified duels.
+
+**Rule 5, numbers are starting values.**
+
+| Item | Starting value | Status |
+|---|---|---|
+| Duel activation target | 30% within 7 days | Guess, re-baseline after first cohort |
+| Referral bonus | +100 CLU each side | Guess, tune after first cohort |
+| Referral cap | 5 per account | Guess, tune after first cohort |
+| Duel Board threshold | De-emphasize until about 10 verified duels | Starting rule of thumb |
+
+These are placeholders: instrumented in code (`ACTIVATION_TARGET_PCT`, `REFERRAL_CREDIT`, `REFERRAL_CAP`), watched over the first 20 to 30 accounts, then reset from real data. Never quote them externally as commitments.
+
+**What changed in the strategy text**
+
+| Before | After |
+|---|---|
+| "Target: 10 to 20 seed users." | "Target: 20 first verified duelists. Activation rate tracked from day one." |
+| "Both parties get extra CLU on signup." | "Bonus CLU is released only after the referred player's first API-verified duel; capped at 5 per account; non-cashable, framed as play credit only." |
+| "Infiltrate servers..." | "Join as a disclosed participant. Open with 'Have you ever had a 1v1 result disputed because of a screenshot?' or 'My friend won't shut up about his win streak.'" |
+| "Hide the Duel Board until..." (not previously stated) | "Keep the honest empty state. De-emphasize the public Duel Board; private duel link stays the main entry." |
+
+**Still open:** the 30% target, +100 CLU and 5-referral cap are placeholders to reset from the first cohort. Every referral or duel-bonus message is checked against the non-cashable, not-betting framing before it ships.
 
 ## Open questions only Flavien can answer
 

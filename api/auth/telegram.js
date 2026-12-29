@@ -85,7 +85,7 @@ export default async function handler(req, res) {
     await grantBalance(userId, STARTING_BALANCE); // creates the wallet + counts the grant, atomically
     await kvSet(`txlog:${userId}`, []);
     // ref travels in the query string: every body field is covered by Telegram's hash.
-    await registerAccount(userId, { via: 'telegram', req, ref: req.query && req.query.ref });
+    await registerAccount(userId, { via: 'telegram', req, ref: req.query && req.query.ref, invite: req.query && req.query.invite });
   }
 
   const token = signJwt({
